@@ -62,7 +62,7 @@ export const responseLogger = ({ code, path, request, requestStartedAt, response
   )
 }
 
-export const swaggerConfig = {
+export const openapiConfig = {
   documentation: {
     info: {
       description: 'Data collector API (cinema, gold, lottery, reminder) and the public /v1 API',

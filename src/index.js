@@ -1,10 +1,10 @@
-import { swagger } from '@elysiajs/swagger'
+import { openapi } from '@elysiajs/openapi'
 import { Elysia } from 'elysia'
 
 import { logger, PORT, version } from './config'
 import { connect, db, destroy, migrate } from './db'
 import setupGracefulShutdown from './graceful'
-import { errorHandler, requestContext, responseLogger, swaggerConfig, syncResponseStatus } from './middleware'
+import { errorHandler, openapiConfig, requestContext, responseLogger, syncResponseStatus } from './middleware'
 import { shutdownLogs } from './otel-logs'
 import collector from './routes/collector'
 import health from './routes/health'
@@ -24,7 +24,7 @@ await migrate()
 
 const app = new Elysia()
   .use(tracing() ?? new Elysia())
-  .use(swagger(swaggerConfig))
+  .use(openapi(openapiConfig))
   .derive(requestContext)
   .decorate({ db, logger })
   .onError((context) => errorHandler(context, logger))

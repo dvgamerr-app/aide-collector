@@ -1,4 +1,4 @@
-import { opentelemetry } from '@elysiajs/opentelemetry'
+import { opentelemetry } from '@elysia/opentelemetry'
 import { SpanKind, SpanStatusCode } from '@opentelemetry/api'
 import { InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-node'
 import { describe, expect, it } from 'bun:test'
@@ -137,7 +137,7 @@ describe('response status telemetry', () => {
       await new Promise(setImmediate)
       const span = exporter.getFinishedSpans().findLast((span) => span.kind === SpanKind.SERVER)
       expect(span.attributes['http.response.status_code']).toBe(status)
-      expect(span.status.code).toBe(status >= 500 ? SpanStatusCode.ERROR : SpanStatusCode.OK)
+      expect(span.status.code).toBe(status >= 500 ? SpanStatusCode.ERROR : SpanStatusCode.UNSET)
     }
 
     expect((await app.handle(new Request('http://localhost/object'))).status).toBe(201)
