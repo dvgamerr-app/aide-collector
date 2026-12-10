@@ -11,6 +11,13 @@ describe('MWA authentication helpers', () => {
     expect(extractCookie(headers, 'ACCTOKEN')).toBe('header.payload.signature')
   })
 
+  it('treats the cookie name literally instead of as a regular expression', () => {
+    const headers = { getSetCookie: () => ['ACCTOKEN=value; Path=/'] }
+
+    expect(extractCookie(headers, 'ACC.*')).toBeNull()
+    expect(extractCookie(headers, '(')).toBeNull()
+  })
+
   it('reads the JWT expiry as epoch milliseconds', () => {
     const payload = btoa(JSON.stringify({ exp: 1_800_000_000 }))
       .replace(/=/g, '')

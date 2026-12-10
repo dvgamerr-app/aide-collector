@@ -36,8 +36,9 @@ const setCookies = (headers) => {
 }
 
 export const extractCookie = (headers, name) => {
+  const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   for (const cookie of setCookies(headers)) {
-    const match = cookie.match(new RegExp(`(?:^|[,;]\\s*)${name}=([^;]*)`, 'i'))
+    const match = cookie.match(new RegExp(`(?:^|[,;]\\s*)${escapedName}=([^;]*)`, 'i'))
     if (match) return decodeURIComponent(match[1])
   }
   return null
