@@ -35,10 +35,30 @@ const setCookies = (headers) => {
   return combined ? [combined] : []
 }
 
+const isCookieBoundary = (cookie, index) => {
+  if (index === 0) return true
+  let before = index
+  while (before > 0 && /\s/.test(cookie[before - 1])) before--
+  return before > 0 && (cookie[before - 1] === ',' || cookie[before - 1] === ';')
+}
+
+// Plain string search instead of a dynamic RegExp: the cookie name is never interpreted as a pattern.
+const findCookieValue = (cookie, name) => {
+  const needle = `${name.toLowerCase()}=`
+  const lower = cookie.toLowerCase()
+  for (let index = lower.indexOf(needle); index !== -1; index = lower.indexOf(needle, index + 1)) {
+    if (!isCookieBoundary(cookie, index)) continue
+    const start = index + needle.length
+    const end = cookie.indexOf(';', start)
+    return cookie.slice(start, end === -1 ? undefined : end)
+  }
+  return null
+}
+
 export const extractCookie = (headers, name) => {
   for (const cookie of setCookies(headers)) {
-    const match = cookie.match(new RegExp(`(?:^|[,;]\\s*)${name}=([^;]*)`, 'i'))
-    if (match) return decodeURIComponent(match[1])
+    const value = findCookieValue(cookie, name)
+    if (value !== null) return decodeURIComponent(value)
   }
   return null
 }

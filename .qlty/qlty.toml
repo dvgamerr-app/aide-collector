@@ -97,6 +97,12 @@ name = "zizmor"
 [[plugin]]
 name = "osv-scanner"
 
+[[plugin]]
+name = "semgrep"
+
+[[plugin]]
+name = "shellcheck"
+
 # Baseline: existing production deploy workflow. Hardening is tracked in a
 # separate change so this PR does not alter deploy behaviour.
 [[exclude]]
