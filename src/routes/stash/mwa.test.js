@@ -18,6 +18,13 @@ describe('MWA authentication helpers', () => {
     expect(extractCookie(headers, '(')).toBeNull()
   })
 
+  it('matches the cookie name case-insensitively, only at a cookie boundary, and stops at a semicolon', () => {
+    expect(extractCookie({ getSetCookie: () => ['acctoken=a%20b; Path=/'] }, 'ACCTOKEN')).toBe('a b')
+    expect(extractCookie({ getSetCookie: () => ['X=1, ACCTOKEN=a,b; Path=/'] }, 'ACCTOKEN')).toBe('a,b')
+    expect(extractCookie({ getSetCookie: () => ['XACCTOKEN=nope; Path=/'] }, 'ACCTOKEN')).toBeNull()
+    expect(extractCookie({ get: () => 'JSESSIONID=s; ACCTOKEN=tok' }, 'ACCTOKEN')).toBe('tok')
+  })
+
   it('reads the JWT expiry as epoch milliseconds', () => {
     const payload = btoa(JSON.stringify({ exp: 1_800_000_000 }))
       .replace(/=/g, '')
