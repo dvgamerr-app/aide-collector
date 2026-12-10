@@ -1,6 +1,6 @@
 # ONT collector
 
-ย้าย collector จาก `ont-collector` มาเป็น API ใน aide-collector ใช้ Chrome ผ่าน Playwright อ่าน Fiberhome HG6142HT (AIS) และรวม DNS activity จาก AdGuard Home ลง PostgreSQL ไม่มี polling loop ภายใน ให้ crontab เรียกเก็บทีละรอบ
+ย้าย collector จาก `ont-collector` มาเป็น API ใน aide-collector ใช้ Apostate (Chromium แบบ stealth) ผ่าน Playwright อ่าน Fiberhome HG6142HT (AIS) และรวม DNS activity จาก AdGuard Home ลง PostgreSQL ไม่มี polling loop ภายใน ให้ crontab เรียกเก็บทีละรอบ
 
 ## เริ่มใช้งาน
 
@@ -9,7 +9,9 @@
 3. `bun run migration:run` ก่อนเริ่ม API เพื่อสร้างตารางจาก `010_ont`
 4. `bun run start`
 
-Windows ใช้ Google Chrome ที่ติดตั้งอยู่; Linux ใช้ Chromium ที่ `/usr/bin/chromium` หรือกำหนด `CHROME_PATH` เอง Dockerfile ติดตั้ง Chromium ให้แล้ว หลังอัปเดตต้อง build image ใหม่
+Browser คือ [Apostate](https://github.com/heretic-tech/apostate) (GPL-3.0, ไม่ต้องมี license key) เรียกเป็น binary ภายนอกผ่าน `playwright-core` ด้วย `executablePath` ไม่ใช้ SDK ของมัน Dockerfile เป็น Debian (build ของ Apostate เป็น glibc ใช้บน Alpine ไม่ได้) ดาวน์โหลดตาม `TARGETARCH` พร้อมตรวจ sha256 ไว้ที่ `/usr/local/bin/apostate-chrome` และตั้ง `CHROME_PATH` ให้แล้ว หลังอัปเดตต้อง build image ใหม่ ปรับรุ่นผ่าน build args `APOSTATE_VERSION`, `APOSTATE_CHROMIUM` และ sha256 ของแต่ละ arch
+
+Apostate บน Windows ยังรันกับ Bun ไม่ได้ (`uv_spawn EUNKNOWN`) บนเครื่องพัฒนา Windows ให้ใช้ Google Chrome เดิม (ค่าเริ่มต้น) หรือรันใน container Linux flag `--fingerprint*` ที่ Chrome ทั่วไปไม่รู้จักจะถูกข้ามเอง
 
 GitHub Actions deploy ต้องตั้ง repository secrets `ONT_PASS` และ `AG_PASS` เพิ่มจาก secrets ของ collector เดิม (`AG_PASS` เว้นว่างได้หากไม่ใช้ AdGuard) ค่า `.env` บนเครื่องพัฒนาไม่ได้ถูกส่งเข้า container โดยอัตโนมัติ Workflow ส่งค่าผ่าน environment และตรวจ `ONT_PASS` ก่อนหยุด container เดิม ปรับค่า ONT/AdGuard อื่นผ่าน repository variables ชื่อตรงกับตาราง Environment ด้านล่าง ยกเว้น `CHROME_PATH` ซึ่งใช้ค่าจาก image
 
@@ -61,19 +63,21 @@ Chrome/session ใช้ซ้ำระหว่างคำขอ ไม่ม�
 
 ## Environment
 
-| ตัวแปร                 | ค่าเริ่มต้น                              | ความหมาย                                      |
-| --------------------- | ------------------------------------ | --------------------------------------------- |
-| `ONT_ID`              | `main`                               | ชื่อแหล่งข้อมูล คงเดิมเพื่ออ่านประวัติต่อเนื่อง             |
-| `ONT_BASE`            | `http://10.203.1.1`                  | ONT origin                                    |
-| `ONT_USER`            | `admin`                              | ONT username                                  |
-| `ONT_PASS`            | ไม่มี                                  | จำเป็น ไม่มี credential ฝังในโค้ด                  |
-| `CHROME_PATH`         | Windows Chrome / `/usr/bin/chromium` | Browser executable                            |
-| `ONT_MIN_INTERVAL`    | `60`                                 | ระยะขั้นต่ำระหว่าง snapshot เป็นวินาที ขั้นต่ำ 60       |
-| `ONT_REQUEST_TIMEOUT` | `15`                                 | Timeout ของแต่ละ browser/API operation เป็นวินาที |
-| `AG_BASE`             | `http://10.203.1.91:8080`            | AdGuard Home                                  |
-| `AG_USER`             | `dvgamerr`                           | AdGuard username                              |
-| `AG_PASS`             | ว่าง                                  | ว่างคือปิด AdGuard                               |
-| `AG_CLIENT_INTERVAL`  | `900`                                | ระยะ refresh ชื่อ AdGuard เป็นวินาที ขั้นต่ำ 60       |
+| ตัวแปร                 | ค่าเริ่มต้น                                           | ความหมาย                                      |
+| --------------------- | ------------------------------------------------- | --------------------------------------------- |
+| `ONT_ID`              | `main`                                            | ชื่อแหล่งข้อมูล คงเดิมเพื่ออ่านประวัติต่อเนื่อง             |
+| `ONT_BASE`            | `http://10.203.1.1`                               | ONT origin                                    |
+| `ONT_USER`            | `admin`                                           | ONT username                                  |
+| `ONT_PASS`            | ไม่มี                                               | จำเป็น ไม่มี credential ฝังในโค้ด                  |
+| `CHROME_PATH`         | Windows Chrome / `/usr/local/bin/apostate-chrome` | Browser executable                            |
+| `BROWSER_FINGERPRINT` | `aide-collector`                                  | Apostate persona seed (seed เดิม = เครื่องเดิม)   |
+| `BROWSER_PLATFORM`    | `windows`                                         | Apostate persona platform                     |
+| `ONT_MIN_INTERVAL`    | `60`                                              | ระยะขั้นต่ำระหว่าง snapshot เป็นวินาที ขั้นต่ำ 60       |
+| `ONT_REQUEST_TIMEOUT` | `15`                                              | Timeout ของแต่ละ browser/API operation เป็นวินาที |
+| `AG_BASE`             | `http://10.203.1.91:8080`                         | AdGuard Home                                  |
+| `AG_USER`             | `dvgamerr`                                        | AdGuard username                              |
+| `AG_PASS`             | ว่าง                                               | ว่างคือปิด AdGuard                               |
+| `AG_CLIENT_INTERVAL`  | `900`                                             | ระยะ refresh ชื่อ AdGuard เป็นวินาที ขั้นต่ำ 60       |
 
 ## Database และความหมายข้อมูล
 
