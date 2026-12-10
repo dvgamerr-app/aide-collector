@@ -11,6 +11,8 @@ export const sourceId = () => Bun.env.ONT_ID || 'main'
 export const ontBase = () => new URL(Bun.env.ONT_BASE || 'http://10.203.1.1').origin
 export const pollInterval = () => seconds('ONT_MIN_INTERVAL', 60, 60)
 const timeout = () => seconds('ONT_REQUEST_TIMEOUT', 15)
+// The firmware drops a login after about five minutes, so log in again before that instead of failing a read.
+export const sessionMaxAge = () => seconds('ONT_SESSION_MAX_AGE', 240, 30)
 
 /** Exponential backoff from the poll interval, capped at 15 minutes. */
 export const backoff = (failures) => Math.min(900000, pollInterval() * 2 ** Math.min(failures, 10))
@@ -174,6 +176,7 @@ export class OntSession {
 
   async read(logger) {
     try {
+      if (this.page && performance.now() - this.openedAt >= sessionMaxAge()) await this.close()
       if (!this.page) await this.open()
       this.responseStatus = null
       const result = await bounded(
