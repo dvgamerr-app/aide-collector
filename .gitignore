@@ -41,3 +41,12 @@ yarn-error.log*
 package-lock.json
 **/*.bun
 .env
+
+# qlty / semgrep (generated)
+.semgrep.yaml
+.qlty/logs/
+.qlty/out/
+.qlty/results/
+.qlty/sources/
+.qlty/plugin_cachedir/
+.qlty/configs/
