@@ -67,11 +67,47 @@ describe('OntSession.open', () => {
   })
 })
 
+describe('OntSession.read session age', () => {
+  const hosts = [{ Active: '1', MACAddress: 'aa:bb:cc:dd:ee:01' }]
+  const fresh = () => {
+    const session = new OntSession()
+    session.openedAt = performance.now()
+    session.page = { evaluate: async () => ({ data: hosts }) }
+    return session
+  }
+
+  test('reuses a session younger than the maximum age', async () => {
+    const session = fresh()
+    const page = session.page
+    await expect(session.read()).resolves.toHaveLength(1)
+    expect(session.page).toBe(page)
+  })
+
+  test('closes a session older than the maximum age and logs in again before reading', async () => {
+    const session = fresh()
+    session.openedAt = performance.now() - 241000
+    const calls = []
+    session.close = async () => {
+      calls.push('close')
+      session.page = null
+    }
+    session.open = async () => {
+      calls.push('open')
+      session.openedAt = performance.now()
+      session.page = { evaluate: async () => ({ data: hosts }) }
+    }
+    await expect(session.read()).resolves.toHaveLength(1)
+    expect(calls).toEqual(['close', 'open'])
+  })
+})
+
 describe('OntSession.read diagnostics', () => {
   test('logs response metadata without credentials, payload values or URL query and closes the failed session', async () => {
     const warnings = []
     const session = new OntSession()
     const now = spyOn(performance, 'now').mockReturnValue(500000)
+    // The simulated session is 499s old; keep it reusable so only the response handling is under test.
+    Bun.env.ONT_SESSION_MAX_AGE = '86400'
     session.openedAt = 1000
     session.page = {
       evaluate: async () => {
@@ -104,6 +140,7 @@ describe('OntSession.read diagnostics', () => {
       expect(session.page).toBeNull()
       expect(session.openedAt).toBeNull()
     } finally {
+      delete Bun.env.ONT_SESSION_MAX_AGE
       now.mockRestore()
     }
   })

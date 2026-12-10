@@ -63,21 +63,22 @@ Chrome/session ใช้ซ้ำระหว่างคำขอ ไม่ม�
 
 ## Environment
 
-| ตัวแปร                 | ค่าเริ่มต้น                                           | ความหมาย                                      |
-| --------------------- | ------------------------------------------------- | --------------------------------------------- |
-| `ONT_ID`              | `main`                                            | ชื่อแหล่งข้อมูล คงเดิมเพื่ออ่านประวัติต่อเนื่อง             |
-| `ONT_BASE`            | `http://10.203.1.1`                               | ONT origin                                    |
-| `ONT_USER`            | `admin`                                           | ONT username                                  |
-| `ONT_PASS`            | ไม่มี                                               | จำเป็น ไม่มี credential ฝังในโค้ด                  |
-| `CHROME_PATH`         | Windows Chrome / `/usr/local/bin/apostate-chrome` | Browser executable                            |
-| `BROWSER_FINGERPRINT` | `aide-collector`                                  | Apostate persona seed (seed เดิม = เครื่องเดิม)   |
-| `BROWSER_PLATFORM`    | `windows`                                         | Apostate persona platform                     |
-| `ONT_MIN_INTERVAL`    | `60`                                              | ระยะขั้นต่ำระหว่าง snapshot เป็นวินาที ขั้นต่ำ 60       |
-| `ONT_REQUEST_TIMEOUT` | `15`                                              | Timeout ของแต่ละ browser/API operation เป็นวินาที |
-| `AG_BASE`             | `http://10.203.1.91:8080`                         | AdGuard Home                                  |
-| `AG_USER`             | `dvgamerr`                                        | AdGuard username                              |
-| `AG_PASS`             | ว่าง                                               | ว่างคือปิด AdGuard                               |
-| `AG_CLIENT_INTERVAL`  | `900`                                             | ระยะ refresh ชื่อ AdGuard เป็นวินาที ขั้นต่ำ 60       |
+| ตัวแปร                 | ค่าเริ่มต้น                                           | ความหมาย                                                                                      |
+| --------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `ONT_ID`              | `main`                                            | ชื่อแหล่งข้อมูล คงเดิมเพื่ออ่านประวัติต่อเนื่อง                                                             |
+| `ONT_BASE`            | `http://10.203.1.1`                               | ONT origin                                                                                    |
+| `ONT_USER`            | `admin`                                           | ONT username                                                                                  |
+| `ONT_PASS`            | ไม่มี                                               | จำเป็น ไม่มี credential ฝังในโค้ด                                                                  |
+| `CHROME_PATH`         | Windows Chrome / `/usr/local/bin/apostate-chrome` | Browser executable                                                                            |
+| `BROWSER_FINGERPRINT` | `aide-collector`                                  | Apostate persona seed (seed เดิม = เครื่องเดิม)                                                   |
+| `BROWSER_PLATFORM`    | `windows`                                         | Apostate persona platform                                                                     |
+| `ONT_MIN_INTERVAL`    | `60`                                              | ระยะขั้นต่ำระหว่าง snapshot เป็นวินาที ขั้นต่ำ 60                                                       |
+| `ONT_SESSION_MAX_AGE` | `240`                                             | อายุ login สูงสุดเป็นวินาที (ขั้นต่ำ 30) เกินแล้วเปิด session ใหม่ก่อนอ่าน เพราะ firmware ตัด login ราว 5 นาที |
+| `ONT_REQUEST_TIMEOUT` | `15`                                              | Timeout ของแต่ละ browser/API operation เป็นวินาที                                                 |
+| `AG_BASE`             | `http://10.203.1.91:8080`                         | AdGuard Home                                                                                  |
+| `AG_USER`             | `dvgamerr`                                        | AdGuard username                                                                              |
+| `AG_PASS`             | ว่าง                                               | ว่างคือปิด AdGuard                                                                               |
+| `AG_CLIENT_INTERVAL`  | `900`                                             | ระยะ refresh ชื่อ AdGuard เป็นวินาที ขั้นต่ำ 60                                                       |
 
 ## Database และความหมายข้อมูล
 
