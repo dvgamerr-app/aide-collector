@@ -1,5 +1,4 @@
-import { chromium } from 'playwright-core'
-
+import { launchBrowser } from '../../../browser'
 import { hostResponseDetails } from './diagnostics'
 
 const seconds = (name, fallback, minimum = 1) => {
@@ -131,19 +130,7 @@ export class OntSession {
 
   async open() {
     if (!Bun.env.ONT_PASS) throw new Error('ONT_PASS is required')
-    const executablePath =
-      Bun.env.CHROME_PATH ||
-      (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : '/usr/bin/chromium')
-    this.browser = await chromium.launch({
-      // /dev/shm is tiny in a container, which makes Chromium hang instead of failing; the crash reporter is a
-      // helper process nobody reads and the one that shows up as a zombie.
-      args: ['--disable-dev-shm-usage', '--disable-crash-reporter', '--disable-breakpad'],
-      executablePath,
-      handleSIGINT: false,
-      handleSIGTERM: false,
-      headless: true,
-      timeout: timeout(),
-    })
+    this.browser = await launchBrowser(timeout())
     this.page = await this.browser.newPage()
     this.page.setDefaultTimeout(timeout())
     await this.page.route('**/*', (route) => {

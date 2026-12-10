@@ -51,7 +51,14 @@ describe('OntSession.open', () => {
     try {
       await expect(new OntSession().open()).rejects.toThrow('launch stubbed')
       expect(launch).toHaveBeenCalledTimes(1)
-      expect(launch.mock.calls[0][0].args).toEqual(expect.arrayContaining(['--disable-crash-reporter', '--disable-breakpad']))
+      expect(launch.mock.calls[0][0].args).toEqual(
+        expect.arrayContaining([
+          '--disable-crash-reporter',
+          '--disable-breakpad',
+          '--fingerprint=aide-collector',
+          '--fingerprint-platform=windows',
+        ]),
+      )
     } finally {
       launch.mockRestore()
       if (originalPass === undefined) delete Bun.env.ONT_PASS

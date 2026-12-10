@@ -7,9 +7,9 @@
 - Entry point: `src/index.js`.
 - Schema changes: Kysely migration modules in `src/migrations`; startup applies pending ones (`migrate()` after `connect()` in `src/index.js`) and refuses to start if one fails; `bun run migration:run` still runs them on their own.
 - External collectors: `src/routes/stash` (gold, lottery, MEA, MWA, solar, cinema and ONT).
-- Cinema scraping lives in `src/routes/stash/cinema`; it uses `fetch` + `HTMLRewriter`, never a headless browser. See `docs/cinema-collector.md`.
+- Cinema scraping lives in `src/routes/stash/cinema`; it uses `fetch` + `HTMLRewriter`, never a headless browser, except SF Cinema which sits behind Cloudflare and goes through the shared Apostate launcher (`src/browser.js`, `sf.js`, `sf-map.js`). See `docs/cinema-collector.md`.
 - JSON/JSONB normalization: `parseJson` in `src/json.js` (Postgres.js may return JSONB strings).
-- ONT uses a reused Playwright/Chrome session only when `PATCH /stash/ont` is called; cron owns scheduling. Run one ONT collector replica. Schema, curl and configuration: `docs/ont-collector.md`.
+- ONT uses a reused Playwright session on Apostate (stealth Chromium, Debian image, `CHROME_PATH`) only when `PATCH /stash/ont` is called; cron owns scheduling. Run one ONT collector replica. Schema, curl and configuration: `docs/ont-collector.md`.
 - Shared JSON reminder persistence: `src/reminders.js`; use `getReminder`/`setReminder` instead of repeating JSONB upsert queries.
 - Shared helpers: `updateFromExcluded` (`src/upsert.js`) builds the `ON CONFLICT ... DO UPDATE` set from `excluded.*`; `mapPool` (`src/concurrency.js`) runs tasks with bounded concurrency; `textSink` (`src/routes/stash/cinema/normalize.js`) collects element text for `HTMLRewriter`. Reuse them instead of re-inlining.
 - `qlty smells --all --no-snippets` is expected to report nothing. Keep pure parsing/mapping separate from fetch/DB code (`cinema/booking-parse.js`, `github-api.js`, `mea-map.js`) when a file grows.
@@ -54,7 +54,7 @@ The build output is `build/index.js` and is ignored by Git. Use `bun run lint:fi
 - `n_week`/`n_year` now record the collection week in Asia/Bangkok, matching what `GET /collector/cinema` filters on; the previous release-week value made the default listing almost always empty.
 - Replaced the full-table duplicate scan plus one `DELETE` per duplicate with an in-memory single-pass merge and one set-based statement per name column, scoped to the week buckets the batch touched.
 - `PATCH /stash/cinema` collects; `POST /stash/cinema` still ingests the legacy scraper payload.
-- SF Cinema moved to `sfcinema.com` and now sits behind a Cloudflare interactive challenge; the provider detects it, logs a warning and degrades instead of failing the run.
+- SF Cinema moved to `sfcinema.com` behind Cloudflare; it is now collected through Apostate and its JSON content API, and still degrades (instead of failing the run) if the challenge is not cleared.
 
 ## Cinema showtime/seat API (2026-09-18)
 

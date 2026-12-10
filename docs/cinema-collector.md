@@ -4,14 +4,14 @@
 
 ## โมดูล
 
-| ไฟล์                                    | หน้าที่                                                                 |
-| -------------------------------------- | -------------------------------------------------------------------- |
-| `src/routes/stash/cinema/index.js`     | route handler ของ `PATCH /stash/cinema` และ `POST /stash/cinema`     |
-| `src/routes/stash/cinema/major.js`     | ดึงและ parse หน้า Major Cineplex ทั้งภาษาไทยและอังกฤษ                     |
-| `src/routes/stash/cinema/sf.js`        | ดึงและ parse SF Cinema พร้อมตรวจจับ Cloudflare challenge                |
-| `src/routes/stash/cinema/normalize.js` | slug/วันฉาย/ความยาว/สัปดาห์ และการรวมหนังเรื่องเดียวกันจากหลายโรง            |
-| `src/routes/stash/cinema/request.js`   | fetch ที่มี browser header, timeout, retry และ bounded-concurrency pool |
-| `src/routes/stash/cinema/storage.js`   | multi-row upsert และ de-duplicate แบบ set-based                      |
+| ไฟล์                                    | หน้าที่                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| `src/routes/stash/cinema/index.js`     | route handler ของ `PATCH /stash/cinema` และ `POST /stash/cinema`          |
+| `src/routes/stash/cinema/major.js`     | ดึงและ parse หน้า Major Cineplex ทั้งภาษาไทยและอังกฤษ                          |
+| `src/routes/stash/cinema/sf.js`        | ดึงและ parse SF Cinema ผ่าน Apostate (Cloudflare) และ `sf-map.js` แปลง JSON |
+| `src/routes/stash/cinema/normalize.js` | slug/วันฉาย/ความยาว/สัปดาห์ และการรวมหนังเรื่องเดียวกันจากหลายโรง                 |
+| `src/routes/stash/cinema/request.js`   | fetch ที่มี browser header, timeout, retry และ bounded-concurrency pool      |
+| `src/routes/stash/cinema/storage.js`   | multi-row upsert และ de-duplicate แบบ set-based                           |
 
 ## แหล่งข้อมูล
 
@@ -32,11 +32,9 @@
 
 ### SF Cinema
 
-โดเมนย้ายจาก `sfcinemacity.com` ไป `sfcinema.com` และปัจจุบัน**ทั้งไซต์อยู่หลัง Cloudflare interactive challenge** — ตอบ `403` แม้แต่ `robots.txt` ทั้งกับ `fetch` และ headless browser
+โดเมน `sfcinema.com` และ JSON API `onl.sfcinema.com` อยู่หลัง Cloudflare ซึ่ง `fetch` ธรรมดาได้ `403` จึงใช้ Apostate (Chromium แบบ stealth ตัวเดียวกับ ONT ผ่าน `src/browser.js`) เปิดหน้าแรกให้ผ่าน Cloudflare ก่อน แล้วเรียก `GET /ticket/data/content?locale={en,th}&type=all&is_short=false&channel=WEB` ด้วย `fetch` ในหน้าเดียวกันทั้งสองภาษา จับคู่ด้วย content `id` (`sf-map.js`) `type` `now_showing`/`coming_soon` เป็น `showing`/`coming` และ `contentLength` เป็นนาที ลิงก์หนังคือ `/showtime/{id}`
 
-collector จึงตรวจจับ challenge แล้วรายงานเป็น source ที่ใช้ไม่ได้ (log ระดับ `warn`) โดย **ไม่ทำให้ทั้ง job ล้ม** ข้อมูลของ Major ยังถูกบันทึกตามปกติ
-
-**parser ใน `sf.js` ใช้งานไม่ได้แม้ผ่าน challenge:** เว็บใหม่ไม่มี `/movies/now-showing` (404) และไม่มี `.movie-card` รายการหนังโหลดจาก JSON API `onl.sfcinema.com/ticket/data/content?locale=en&type=all&is_short=false&channel=WEB` ซึ่งอยู่หลัง Cloudflare เช่นกัน (curl ได้ 403) ต้องเขียน provider ใหม่ถ้า SF เปิดทางเข้าถึงได้ ระหว่างนี้ผล `PATCH` จะมี `"degraded": true` และ log ระดับ `error` ทุกรอบ
+เปิด browser หนึ่งครั้งต่อรอบ `PATCH` แล้วปิดทันที (ทดสอบใน container ได้ 118 เรื่อง ใช้เวลา ~1 วินาที) ถ้า challenge ไม่ผ่านภายใน 20 วินาทีหรือ API ตอบ `403` จะ throw `CinemaChallengeError` ผลรอบนั้นเป็น `"degraded": true` และข้อมูลของ Major ยังถูกบันทึกตามปกติ ต้องมี Apostate ตาม `CHROME_PATH` (ใน Docker ตั้งไว้ให้แล้ว) ดู `docs/ont-collector.md`
 
 ## Week bucket
 
@@ -57,7 +55,7 @@ collector จึงตรวจจับ challenge แล้วรายงา�
 
 ```bash
 curl -X PATCH http://localhost:3000/stash/cinema
-# { "success": true, "merged": 160, "removed": 0, "stored": 160, "degraded": true, "sources": { "major": { "movies": 189, "ok": true }, "sf": { "error": "sf listing blocked: HTTP 403", "ok": false } } }
+# { "success": true, "merged": "...", "_": "counts vary", "removed": 0, "stored": 0, "degraded": false, "sources": { "major": { "movies": 189, "ok": true }, "sf": { "movies": 118, "ok": true } } }
 
 curl -X POST http://localhost:3000/stash/cinema -H 'content-type: application/json' -d '[...]'
 ```
