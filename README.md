@@ -20,23 +20,23 @@ bun run dev
 
 ## ตัวแปรสภาพแวดล้อม
 
-| ตัวแปร                  | จำเป็น         | รายละเอียด                                                                                                                                                                                           |
-| ----------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`          | ใช่            | PostgreSQL connection string                                                                                                                                                                         |
-| `PORT`                  | ไม่            | พอร์ตของ API ค่าเริ่มต้น `3000`                                                                                                                                                                      |
-| `LOG_LEVEL`             | ไม่            | ระดับ log ของ Pino ค่าเริ่มต้น `info`                                                                                                                                                                |
-| `DATABASE_WAKATIME_URL` | เฉพาะ WakaTime | PostgreSQL ของ WakaTime (อ่านอย่างเดียว) สำหรับ `/v1/coding`, `/v1/coding/days`, `/v1/telemetry`                                                                                                     |
-| `GH_USER_TOKEN`         | เฉพาะ GitHub   | token อ่านอย่างเดียวของบัญชีผู้ใช้ (ชื่อเดิม `GH_TOKEN`) สำหรับ `PATCH /stash/github`                                                                                                                |
-| `GH_APP_TOKEN`          | เฉพาะ GitHub   | token อ่านอย่างเดียวของ org `dvgamerr-app`, `dl-fansub`, `untirkx` (ไม่ตั้ง = ใช้ user token; ชื่อเดิม `GH_ORGS_TOKEN` ยังใช้ได้)                                                                    |
-| `GH_OURKK_TOKEN`        | ไม่            | token อ่านอย่างเดียวของ org `ourkk`                                                                                                                                                                  |
-| `GH_WORK_TOKEN`         | ไม่            | token อ่านอย่างเดียวของ org ที่ทำงาน `scg-wedo` (นับในยอดรวม แต่ไม่แสดงรายชื่อ repo)                                                                                                                 |
-| `GH_AUTHOR_EMAIL`       | ไม่            | อีเมลผู้เขียน commit ที่ใช้คัดเฉพาะ repo ที่เคย commit ค่าเริ่มต้นคือ 4 อีเมลของเจ้าของ (`kananekt@scg.com`, `kem@ns.co.th`, `thkananek@central.co.th`, `info.dvgamer@gmail.com`) คั่นด้วย comma ได้ |
-| `MEA_PAYLOAD`           | เฉพาะ MEA      | Base64 ของ JSON `{ "username", "password" }`                                                                                                                                                         |
-| `MWA_PAYLOAD`           | เฉพาะ MWA      | Base64 ของ JSON `{ "userId", "password" }`; ดึงทุกบัญชีที่ลงทะเบียนไว้                                                                                                                               |
-| `SOLAR_DEVICE_ID`       | เฉพาะ Solar    | device ID ที่จะรวบรวมข้อมูล                                                                                                                                                                          |
-| `SOLAR_OPEN_APP_ID`     | เฉพาะ Solar    | App ID ของ Solar Open API                                                                                                                                                                            |
-| `SOLAR_OPEN_APP_SECRET` | เฉพาะ Solar    | encrypted App Secret สำหรับลงลายเซ็น request                                                                                                                                                         |
-| `SOLAR_PAYLOAD`         | เฉพาะ Solar    | Base64 ของ JSON `{ "account", "password" }` โดย password เป็น MD5 hex                                                                                                                                |
+| ตัวแปร                   | จำเป็น          | รายละเอียด                                                                                                                                                                       |
+| ----------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`          | ใช่             | PostgreSQL connection string                                                                                                                                                    |
+| `PORT`                  | ไม่             | พอร์ตของ API ค่าเริ่มต้น `3000`                                                                                                                                                      |
+| `LOG_LEVEL`             | ไม่             | ระดับ log ของ Pino ค่าเริ่มต้น `info`                                                                                                                                                |
+| `DATABASE_WAKATIME_URL` | เฉพาะ WakaTime | PostgreSQL ของ WakaTime (อ่านอย่างเดียว) สำหรับ `/v1/coding`, `/v1/coding/days`, `/v1/telemetry`                                                                                    |
+| `GH_USER_TOKEN`         | เฉพาะ GitHub   | token อ่านอย่างเดียวของบัญชีผู้ใช้ (ชื่อเดิม `GH_TOKEN`) สำหรับ `PATCH /stash/github`                                                                                                       |
+| `GH_APP_TOKEN`          | เฉพาะ GitHub   | token อ่านอย่างเดียวของ org `dvgamerr-app`, `dl-fansub`, `untirkx` (ไม่ตั้ง = ใช้ user token; ชื่อเดิม `GH_ORGS_TOKEN` ยังใช้ได้)                                                            |
+| `GH_OURKK_TOKEN`        | ไม่             | token อ่านอย่างเดียวของ org `ourkk`                                                                                                                                                |
+| `GH_WORK_TOKEN`         | ไม่             | token อ่านอย่างเดียวของ org ที่ทำงาน `scg-wedo` (นับในยอดรวม แต่ไม่แสดงรายชื่อ repo)                                                                                                      |
+| `GH_AUTHOR_EMAIL`       | ไม่             | อีเมลผู้เขียน commit ที่ใช้คัดเฉพาะ repo ที่เคย commit ค่าเริ่มต้นคือ 4 อีเมลของเจ้าของ (`kananekt@scg.com`, `kem@ns.co.th`, `thkananek@central.co.th`, `info.dvgamer@gmail.com`) คั่นด้วย comma ได้ |
+| `MEA_PAYLOAD`           | เฉพาะ MEA      | Base64 ของ JSON `{ "username", "password" }`                                                                                                                                    |
+| `MWA_PAYLOAD`           | เฉพาะ MWA      | Base64 ของ JSON `{ "userId", "password" }`; ดึงทุกบัญชีที่ลงทะเบียนไว้                                                                                                                  |
+| `SOLAR_DEVICE_ID`       | เฉพาะ Solar    | device ID ที่จะรวบรวมข้อมูล                                                                                                                                                         |
+| `SOLAR_OPEN_APP_ID`     | เฉพาะ Solar    | App ID ของ Solar Open API                                                                                                                                                       |
+| `SOLAR_OPEN_APP_SECRET` | เฉพาะ Solar    | encrypted App Secret สำหรับลงลายเซ็น request                                                                                                                                      |
+| `SOLAR_PAYLOAD`         | เฉพาะ Solar    | Base64 ของ JSON `{ "account", "password" }` โดย password เป็น MD5 hex                                                                                                            |
 
 ## คำสั่งหลัก
 

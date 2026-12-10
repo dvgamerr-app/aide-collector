@@ -34,15 +34,15 @@
 
 ## ตารางและการนำไปใช้บนหน้าเว็บ
 
-| ตาราง                         | ข้อมูล                                         | UI ที่เหมาะสม                                                      |
-| ----------------------------- | ---------------------------------------------- | ------------------------------------------------------------------ |
-| `stash.solar_record`          | Telemetry ทุก attribute ตามเวลา                | กราฟ power, voltage, current, battery และรายละเอียดค่าล่าสุด       |
-| `stash.solar_alarm`           | Alarm, ระดับ, เวลาเกิด/หาย และสถานะ            | Active alarm banner, alarm history, filter ตาม severity            |
-| `stash.solar_device_snapshot` | สถานะ online, กำลังผลิต, รุ่นและข้อมูล station | Device header, status card, device information                     |
-| `stash.solar_latest_state`    | Raw latest state ต่อ timestamp                 | Debug/detail drawer หรือ fallback เมื่อ field ใหม่ยังไม่มี mapping |
-| `stash.solar_energy_flow`     | PV/grid/battery/load power และ direction       | Energy-flow diagram และ live power cards                           |
-| `stash.solar_config_snapshot` | ค่า config ของ inverter                        | Settings summary และ config change history                         |
-| `stash.solar_station_summary` | Power/energy bucket รายวัน เดือน ปี และ total  | Production charts และ period comparison                            |
+| ตาราง                         | ข้อมูล                                       | UI ที่เหมาะสม                                                 |
+| ----------------------------- | ------------------------------------------ | ----------------------------------------------------------- |
+| `stash.solar_record`          | Telemetry ทุก attribute ตามเวลา             | กราฟ power, voltage, current, battery และรายละเอียดค่าล่าสุด    |
+| `stash.solar_alarm`           | Alarm, ระดับ, เวลาเกิด/หาย และสถานะ          | Active alarm banner, alarm history, filter ตาม severity     |
+| `stash.solar_device_snapshot` | สถานะ online, กำลังผลิต, รุ่นและข้อมูล station   | Device header, status card, device information              |
+| `stash.solar_latest_state`    | Raw latest state ต่อ timestamp              | Debug/detail drawer หรือ fallback เมื่อ field ใหม่ยังไม่มี mapping |
+| `stash.solar_energy_flow`     | PV/grid/battery/load power และ direction   | Energy-flow diagram และ live power cards                    |
+| `stash.solar_config_snapshot` | ค่า config ของ inverter                     | Settings summary และ config change history                  |
+| `stash.solar_station_summary` | Power/energy bucket รายวัน เดือน ปี และ total | Production charts และ period comparison                     |
 
 ## Metric สำคัญสำหรับหน้า Overview
 
