@@ -1,17 +1,12 @@
-import { mapPool } from '../../../concurrency'
-import { collapse, parseMinutes, parseRelease, slugify, textSink } from './normalize'
-import { fetchWithRetry } from './request'
+import { launchBrowser } from '../../../browser'
+import { mapSfContent, SF_ORIGIN } from './sf-map'
 
-const DETAIL_CONCURRENCY = 6
-const ORIGIN = 'https://www.sfcinema.com'
+const API = 'https://onl.sfcinema.com/ticket/data/content'
+const CLEARANCE_MS = 20000
+const NAVIGATION_MS = 45000
 
-const LISTINGS = [
-  { section: 'showing', url: `${ORIGIN}/movies/now-showing` },
-  { section: 'coming', url: `${ORIGIN}/movies/coming-soon` },
-]
-
-// Cloudflare answers the interactive challenge with a 403 HTML page instead of the listing.
-const CHALLENGE_MARKERS = ['just a moment', 'cf-browser-verification', '__cf_chl', 'challenges.cloudflare.com']
+// Cloudflare serves its interactive challenge page instead of the site until the browser is cleared.
+const CHALLENGE_TITLE = /just a moment|attention required|ผู้เยี่ยมชม/i
 
 export class CinemaChallengeError extends Error {
   constructor(message) {
@@ -20,110 +15,43 @@ export class CinemaChallengeError extends Error {
   }
 }
 
-export const isChallenge = (status, html) => {
-  const text = String(html || '')
-    .slice(0, 4000)
-    .toLowerCase()
-  return CHALLENGE_MARKERS.some((marker) => text.includes(marker)) || status === 403 || status === 503
-}
+/** sfcinema.com and its JSON API sit behind Cloudflare; a stealth browser clears it, then the API is read in-page. */
+const readContent = (page, locale) =>
+  page.evaluate(
+    async ({ locale: lang, url }) => {
+      const response = await fetch(`${url}?locale=${lang}&type=all&is_short=false&channel=WEB`)
+      return { body: response.ok ? await response.json() : null, status: response.status }
+    },
+    { locale, url: API },
+  )
 
-export const parseSfListing = async (html) => {
-  const movies = []
-  let current = null
-
-  await new HTMLRewriter()
-    .on('.movie-card', {
-      element(element) {
-        current = { cover: '', display: '', path: '' }
-        element.onEndTag(() => {
-          if (current?.path) movies.push(current)
-          current = null
-        })
-      },
-    })
-    .on('.movie-card a', {
-      element(element) {
-        if (!current || current.path) return
-        current.display = collapse(element.getAttribute('title'))
-        current.path = element.getAttribute('href') || ''
-      },
-    })
-    .on('.movie-card .poster .image', {
-      element(element) {
-        if (!current) return
-        const [, cover] = /url\(\s*['"]?(.*?)['"]?\s*\)/.exec(element.getAttribute('style') || '') || []
-        if (cover) current.cover = cover
-      },
-    })
-    .transform(new Response(html))
-    .arrayBuffer()
-
-  return movies
-}
-
-export const parseSfDetail = async (html) => {
-  const detail = { genre: '', release: '', time: '', title: '' }
-  const last = (key) => textSink((value) => value && (detail[key] = value))
-
-  await new HTMLRewriter()
-    .on('.movie-main-detail h1.title', last('title'))
-    .on('.movie-main-detail .release span', last('release'))
-    .on('.movie-main-detail .genre span', last('genre'))
-    .on('.movie-main-detail .system span', last('time'))
-    .transform(new Response(html))
-    .arrayBuffer()
-
-  return detail
-}
-
-const readListing = async ({ section, url }) => {
-  const response = await fetchWithRetry(url)
-  const html = await response.text()
-  if (isChallenge(response.status, html)) throw new CinemaChallengeError(`sf listing blocked: HTTP ${response.status}`)
-  if (!response.ok) throw new Error(`sf listing failed: HTTP ${response.status}`)
-
-  return (await parseSfListing(html)).map((movie) => ({ ...movie, section }))
+const waitForClearance = async (page) => {
+  const deadline = Date.now() + CLEARANCE_MS
+  while (CHALLENGE_TITLE.test(await page.title())) {
+    if (Date.now() > deadline) throw new CinemaChallengeError('sf listing blocked: Cloudflare challenge not cleared')
+    await page.waitForTimeout(1000)
+  }
 }
 
 export const collectSf = async () => {
-  const listings = (await Promise.all(LISTINGS.map(readListing))).flat()
+  const browser = await launchBrowser(NAVIGATION_MS)
+  try {
+    const context = await browser.newContext({ locale: 'th-TH', timezoneId: 'Asia/Bangkok' })
+    const page = await context.newPage()
+    page.setDefaultTimeout(NAVIGATION_MS)
 
-  // Detail pages carry the release date, genre and running time; fetch them in a bounded pool.
-  const entries = await mapPool(listings, DETAIL_CONCURRENCY, async (movie) => {
-    const url = movie.path.startsWith('http') ? movie.path : `${ORIGIN}${movie.path.replace('/showtime', '')}`
-    const bind = slugify(movie.display) || slugify(movie.path)
-    if (!bind) return null
+    const response = await page.goto(`${SF_ORIGIN}/`, { waitUntil: 'domcontentloaded' })
+    await waitForClearance(page)
+    if (response && response.status() >= 400 && response.status() !== 403) throw new Error(`sf home failed: HTTP ${response.status()}`)
 
-    const base = {
-      bind,
-      display: movie.display,
-      genre: '',
-      minutes: 0,
-      nameEn: movie.display,
-      nameTh: movie.display,
-      release: null,
-      section: movie.section,
-      theater: { sf: { cover: movie.cover, url } },
+    const [english, thai] = await Promise.all([readContent(page, 'en'), readContent(page, 'th')])
+    for (const result of [english, thai]) {
+      if (result.status === 403) throw new CinemaChallengeError('sf listing blocked: HTTP 403')
+      if (!result.body) throw new Error(`sf content failed: HTTP ${result.status}`)
     }
 
-    try {
-      const response = await fetchWithRetry(url)
-      const html = await response.text()
-      if (isChallenge(response.status, html) || !response.ok) return base
-
-      const detail = await parseSfDetail(html)
-      return {
-        ...base,
-        display: detail.title || base.display,
-        genre: detail.genre,
-        minutes: parseMinutes(detail.time),
-        nameEn: detail.title || base.nameEn,
-        release: parseRelease(detail.release),
-      }
-    } catch {
-      return base
-    }
-  })
-
-  return entries.filter(Boolean)
+    return mapSfContent(english.body, thai.body)
+  } finally {
+    await browser.close().catch(() => {})
+  }
 }
