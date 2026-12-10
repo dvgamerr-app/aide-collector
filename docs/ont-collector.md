@@ -61,29 +61,29 @@ Chrome/session ใช้ซ้ำระหว่างคำขอ ไม่ม�
 
 ## Environment
 
-| ตัวแปร                | ค่าเริ่มต้น                          | ความหมาย                                          |
-| --------------------- | ------------------------------------ | ------------------------------------------------- |
-| `ONT_ID`              | `main`                               | ชื่อแหล่งข้อมูล คงเดิมเพื่ออ่านประวัติต่อเนื่อง   |
-| `ONT_BASE`            | `http://10.203.1.1`                  | ONT origin                                        |
-| `ONT_USER`            | `admin`                              | ONT username                                      |
-| `ONT_PASS`            | ไม่มี                                | จำเป็น ไม่มี credential ฝังในโค้ด                 |
-| `CHROME_PATH`         | Windows Chrome / `/usr/bin/chromium` | Browser executable                                |
-| `ONT_MIN_INTERVAL`    | `60`                                 | ระยะขั้นต่ำระหว่าง snapshot เป็นวินาที ขั้นต่ำ 60 |
+| ตัวแปร                 | ค่าเริ่มต้น                              | ความหมาย                                      |
+| --------------------- | ------------------------------------ | --------------------------------------------- |
+| `ONT_ID`              | `main`                               | ชื่อแหล่งข้อมูล คงเดิมเพื่ออ่านประวัติต่อเนื่อง             |
+| `ONT_BASE`            | `http://10.203.1.1`                  | ONT origin                                    |
+| `ONT_USER`            | `admin`                              | ONT username                                  |
+| `ONT_PASS`            | ไม่มี                                  | จำเป็น ไม่มี credential ฝังในโค้ด                  |
+| `CHROME_PATH`         | Windows Chrome / `/usr/bin/chromium` | Browser executable                            |
+| `ONT_MIN_INTERVAL`    | `60`                                 | ระยะขั้นต่ำระหว่าง snapshot เป็นวินาที ขั้นต่ำ 60       |
 | `ONT_REQUEST_TIMEOUT` | `15`                                 | Timeout ของแต่ละ browser/API operation เป็นวินาที |
-| `AG_BASE`             | `http://10.203.1.91:8080`            | AdGuard Home                                      |
-| `AG_USER`             | `dvgamerr`                           | AdGuard username                                  |
-| `AG_PASS`             | ว่าง                                 | ว่างคือปิด AdGuard                                |
-| `AG_CLIENT_INTERVAL`  | `900`                                | ระยะ refresh ชื่อ AdGuard เป็นวินาที ขั้นต่ำ 60   |
+| `AG_BASE`             | `http://10.203.1.91:8080`            | AdGuard Home                                  |
+| `AG_USER`             | `dvgamerr`                           | AdGuard username                              |
+| `AG_PASS`             | ว่าง                                  | ว่างคือปิด AdGuard                               |
+| `AG_CLIENT_INTERVAL`  | `900`                                | ระยะ refresh ชื่อ AdGuard เป็นวินาที ขั้นต่ำ 60       |
 
 ## Database และความหมายข้อมูล
 
 Migration `010_ont` สร้างตารางใหม่ใน schema `stash` โดยไม่เปลี่ยนตาราง collector เดิม:
 
-| ตาราง             | Primary key          | หน้าที่                                                 |
-| ----------------- | -------------------- | ------------------------------------------------------- |
-| `ont_collections` | `id`                 | เวลารอบเก็บ แหล่งข้อมูล จำนวน hosts และสถานะ AdGuard    |
+| ตาราง             | Primary key          | หน้าที่                                                  |
+| ----------------- | -------------------- | ----------------------------------------------------- |
+| `ont_collections` | `id`                 | เวลารอบเก็บ แหล่งข้อมูล จำนวน hosts และสถานะ AdGuard      |
 | `ont_devices`     | `source, mac`        | Identity ล่าสุด, first_seen, last_seen                  |
-| `ont_addresses`   | `source, mac, ip`    | IP ที่เคยพบ, lease และเวลาอัปเดต                        |
+| `ont_addresses`   | `source, mac, ip`    | IP ที่เคยพบ, lease และเวลาอัปเดต                         |
 | `ont_stats`       | `collection_id, mac` | สถานะ, IP ณ เวลานั้น, RSSI, link rate และ raw DNS count |
 
 FK เชื่อม addresses/stats กับ devices และ stats กับ collections; ลบ collection จะลบ samples ของรอบนั้นด้วย มี index `(source, recorded_at DESC)` สำหรับรอบล่าสุด และ `(source, mac, recorded_at DESC)` สำหรับประวัติ Snapshot ทั้งชุดบันทึกด้วย transaction เดียว MAC ซ้ำใน response ถูกยุบก่อนบันทึก

@@ -4,14 +4,14 @@
 
 ## โมดูล
 
-| ไฟล์                                   | หน้าที่                                                                 |
-| -------------------------------------- | ----------------------------------------------------------------------- |
-| `src/routes/stash/cinema/index.js`     | route handler ของ `PATCH /stash/cinema` และ `POST /stash/cinema`        |
-| `src/routes/stash/cinema/major.js`     | ดึงและ parse หน้า Major Cineplex ทั้งภาษาไทยและอังกฤษ                   |
+| ไฟล์                                    | หน้าที่                                                                 |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `src/routes/stash/cinema/index.js`     | route handler ของ `PATCH /stash/cinema` และ `POST /stash/cinema`     |
+| `src/routes/stash/cinema/major.js`     | ดึงและ parse หน้า Major Cineplex ทั้งภาษาไทยและอังกฤษ                     |
 | `src/routes/stash/cinema/sf.js`        | ดึงและ parse SF Cinema พร้อมตรวจจับ Cloudflare challenge                |
-| `src/routes/stash/cinema/normalize.js` | slug/วันฉาย/ความยาว/สัปดาห์ และการรวมหนังเรื่องเดียวกันจากหลายโรง       |
+| `src/routes/stash/cinema/normalize.js` | slug/วันฉาย/ความยาว/สัปดาห์ และการรวมหนังเรื่องเดียวกันจากหลายโรง            |
 | `src/routes/stash/cinema/request.js`   | fetch ที่มี browser header, timeout, retry และ bounded-concurrency pool |
-| `src/routes/stash/cinema/storage.js`   | multi-row upsert และ de-duplicate แบบ set-based                         |
+| `src/routes/stash/cinema/storage.js`   | multi-row upsert และ de-duplicate แบบ set-based                      |
 
 ## แหล่งข้อมูล
 
@@ -68,12 +68,12 @@ curl -X POST http://localhost:3000/stash/cinema -H 'content-type: application/js
 
 อ่านสดจาก Major ทุกครั้งที่เรียก **ไม่บันทึกลงฐานข้อมูล** (มีแค่ cache รายชื่อสาขาใน memory 24 ชั่วโมง)
 
-| Endpoint                                        | ตอบคำถาม                                   |
-| ----------------------------------------------- | ------------------------------------------ |
-| `GET /collector/cinema/theater`                 | มีสาขาอะไรบ้าง / หา id ของสาขา             |
-| `GET /collector/cinema/showtime`                | สาขานี้วันนี้มีรอบไหน โรงไหน ว่างกี่ที่    |
+| Endpoint                                        | ตอบคำถาม                      |
+| ----------------------------------------------- | ----------------------------- |
+| `GET /collector/cinema/theater`                 | มีสาขาอะไรบ้าง / หา id ของสาขา  |
+| `GET /collector/cinema/showtime`                | สาขานี้วันนี้มีรอบไหน โรงไหน ว่างกี่ที่  |
 | `GET /collector/cinema/showtime/:showtime/seat` | รอบนี้ผังที่นั่งเป็นยังไง ราคาตั๋วเท่าไหร่ |
-| `GET /collector/cinema/:movie/:theater`         | หนังเรื่องนี้ที่สาขานี้ฉายรอบไหนบ้าง       |
+| `GET /collector/cinema/:movie/:theater`         | หนังเรื่องนี้ที่สาขานี้ฉายรอบไหนบ้าง    |
 
 ### Query parameters
 
@@ -81,17 +81,17 @@ curl -X POST http://localhost:3000/stash/cinema -H 'content-type: application/js
 
 **ต้องระบุช่วงเวลาเสมอ** — ใส่ `time` หรือใส่ `from` คู่กับ `to` และ `date` เลือกได้แค่วันนี้หรือพรุ่งนี้ ทั้งสองข้อกันไม่ให้คำถามกว้างเกินจำเป็นและกัน load ที่ส่งไปหา Major
 
-| Parameter | ค่าเริ่มต้น      | รายละเอียด                                                           |
-| --------- | ---------------- | -------------------------------------------------------------------- |
-| `theater` | —                | id, slug หรือบางส่วนของชื่อสาขา ไทย/อังกฤษ (บังคับสำหรับ `showtime`) |
-| `date`    | วันนี้ (Bangkok) | `YYYY-MM-DD` รับเฉพาะวันนี้หรือพรุ่งนี้                              |
-| `movie`   | ทั้งหมด          | slug หรือบางส่วนของชื่อหนัง ไทย/อังกฤษ                               |
-| `time`    | —                | เวลาเริ่มพอดี `HH:MM` (ใช้แทน `from`/`to`)                           |
-| `from`    | —                | เวลาเริ่มตั้งแต่ `HH:MM` **ต้องมีคู่กับ `to`** ถ้าไม่ได้ใส่ `time`   |
-| `to`      | —                | เวลาเริ่มไม่เกิน `HH:MM` **ต้องมีคู่กับ `from`** ถ้าไม่ได้ใส่ `time` |
-| `seats`   | `false`          | `true` เพื่อดึงจำนวนที่นั่งว่างของแต่ละรอบ (สูงสุด 10 รอบต่อครั้ง)   |
-| `detail`  | `false`          | `true` เพื่อแนบผังที่นั่งรายแถว                                      |
-| `past`    | `false`          | `true` เพื่อรวมรอบที่ฉายไปแล้ว (รอบเหล่านี้ไม่มี `showtime` id)      |
+| Parameter | ค่าเริ่มต้น       | รายละเอียด                                                    |
+| --------- | ------------- | ------------------------------------------------------------ |
+| `theater` | —             | id, slug หรือบางส่วนของชื่อสาขา ไทย/อังกฤษ (บังคับสำหรับ `showtime`) |
+| `date`    | วันนี้ (Bangkok) | `YYYY-MM-DD` รับเฉพาะวันนี้หรือพรุ่งนี้                               |
+| `movie`   | ทั้งหมด         | slug หรือบางส่วนของชื่อหนัง ไทย/อังกฤษ                             |
+| `time`    | —             | เวลาเริ่มพอดี `HH:MM` (ใช้แทน `from`/`to`)                       |
+| `from`    | —             | เวลาเริ่มตั้งแต่ `HH:MM` **ต้องมีคู่กับ `to`** ถ้าไม่ได้ใส่ `time`         |
+| `to`      | —             | เวลาเริ่มไม่เกิน `HH:MM` **ต้องมีคู่กับ `from`** ถ้าไม่ได้ใส่ `time`      |
+| `seats`   | `false`       | `true` เพื่อดึงจำนวนที่นั่งว่างของแต่ละรอบ (สูงสุด 10 รอบต่อครั้ง)         |
+| `detail`  | `false`       | `true` เพื่อแนบผังที่นั่งรายแถว                                     |
+| `past`    | `false`       | `true` เพื่อรวมรอบที่ฉายไปแล้ว (รอบเหล่านี้ไม่มี `showtime` id)        |
 
 ### ตัวอย่าง
 
@@ -133,9 +133,9 @@ curl 'http://localhost:3000/collector/cinema/showtime/6306778/seat?detail=true'
 
 ### แหล่งข้อมูลที่ใช้
 
-| Endpoint ของ Major                   | ใช้ทำอะไร                                                     |
-| ------------------------------------ | ------------------------------------------------------------- |
-| `GET /home/cinema_bar/all`           | รายชื่อสาขาพร้อม `data-cinema-id`, zone และภูมิภาค            |
+| Endpoint ของ Major                   | ใช้ทำอะไร                                             |
+| ------------------------------------ | ---------------------------------------------------- |
+| `GET /home/cinema_bar/all`           | รายชื่อสาขาพร้อม `data-cinema-id`, zone และภูมิภาค        |
 | `POST /booking2/get_showtime/`       | รอบฉายของสาขาในวันที่ระบุ (ต้องมี trailing slash ไม่งั้น 308) |
 | `GET /booking2/get_seat/{showtime}/` | ผังที่นั่ง — JSON ฝังอยู่ในตัวแปร `seat_data_string`          |
 
